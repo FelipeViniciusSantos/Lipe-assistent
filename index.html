@@ -179,6 +179,45 @@
       .logo { font-size: 32px; }
       .input-area { padding: 12px; }
       .send-button { padding: 0 16px; }
+      .memory-panel {
+  
+  padding: 14px 20px;
+  background: #101725;
+  border-bottom: 1px solid #283449;
+  font-size: 12px;
+}
+
+.memory-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #72a7ff;
+  margin-bottom: 10px;
+}
+
+#memoryCount {
+  color: #8995a8;
+}
+
+#memoryList {
+  color: #b8c5d8;
+  line-height: 1.8;
+}
+
+#memoryConsent {
+  margin-top: 12px;
+  padding: 12px;
+  background: #222d40;
+  border-radius: 10px;
+}
+
+#memoryConsent button {
+  padding: 8px 12px;
+  margin: 5px 5px 0 0;
+  border-radius: 7px;
+  border: none;
+  color: white;
+  background: #397cf6;
+}
     }
   </style>
 </head>
@@ -187,6 +226,22 @@
 <main class="container">
 
   <header>
+    <section class="memory-panel">
+  <div class="memory-heading">
+    <strong>🧠 MEMÓRIA DO L.I.P.E.</strong>
+    <span id="memoryCount">0 informações</span>
+  </div>
+
+  <div id="memoryList">
+    Nenhuma informação armazenada.
+  </div>
+
+  <div id="memoryConsent" hidden>
+    <p id="consentText"></p>
+    <button id="approveMemory">Autorizar</button>
+    <button id="rejectMemory">Recusar</button>
+  </div>
+</section>
     <button class="clear-button" id="clearButton" type="button">
       Limpar conversa
     </button>
@@ -300,6 +355,9 @@
   }
 
   function generateResponse(message) {
+    const memoryResponse = searchMemory(message);
+
+if (memoryResponse) return memoryResponse;
     const text = message.toLowerCase();
 
     if (text.includes("olá") ||
@@ -340,7 +398,9 @@
     typing.style.display = "block";
 
     setTimeout(function() {
-      const response = generateResponse(text);
+      const memoryResponse = processMemory(text);
+
+const response = memoryResponse || generateResponse(text);
 
       messages.push({ type: "assistant", text: response });
       saveHistory();
@@ -362,8 +422,216 @@
     messages = [welcomeMessage];
     saveHistory();
     renderHistory();
+    
+    
+const MEMORY_KEY = "lipe_long_term_memory_v22";
+
+let memories = [];
+let pendingMemory = null;
+
+const memoryList = document.getElementById("memoryList");
+const memoryCount = document.getElementById("memoryCount");
+const memoryConsent = document.getElementById("memoryConsent");
+const consentText = document.getElementById("consentText");
+
+function loadMemories() {
+  try {
+    const saved = localStorage.getItem(MEMORY_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    memories = Array.isArray(parsed)
+      ? parsed.filter(item =>
+          item &&
+          typeof item.text === "string" &&
+          typeof item.category === "string"
+        )
+      : [];
+  } catch (error) {
+    memories = [];
+  }
+
+  renderMemories();
+}
+
+function saveMemories() {
+  try {
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(memories));
+    renderMemories();
+  } catch (error) {
+    console.error("Erro ao salvar memória:", error);
+  }
+}
+
+function renderMemories() {
+  memoryCount.textContent =
+    memories.length + (memories.length === 1
+      ? " informação"
+      : " informações");
+
+  memoryList.innerHTML = "";
+
+  if (memories.length === 0) {
+    memoryList.textContent = "Nenhuma informação armazenada.";
+    return;
+  }
+
+  memories.forEach((item, index) => {
+    const line = document.createElement("div");
+    line.textContent = "• " + item.text;
+    memoryList.appendChild(line);
+  });
+}
+
+function storeMemory(text, category) {
+  const exists = memories.some(
+    item => item.text.toLowerCase() === text.toLowerCase()
+  );
+
+  if (exists) return false;
+
+  memories.push({
+    text: text,
+    category: category,
+    date: new Date().toISOString()
   });
 
+  saveMemories();
+  return true;
+}
+
+function processMemory(message) {
+  const text = message.trim();
+
+  // Informações pessoais exigem autorização.
+  const personalPatterns = [
+    /^meu nome é (.+)/i,
+    /^eu moro em (.+)/i,
+    /^minha profissão é (.+)/i,
+    /^meu trabalho é (.+)/i
+  ];
+
+  for (const pattern of personalPatterns) {
+    const match = text.match(pattern);
+
+    if (match) {
+      pendingMemory = {
+        text: text,
+        category: "personal"
+      };
+
+      consentText.textContent =
+        "Você autoriza guardar esta informação: " + text + "?";
+
+      memoryConsent.hidden = false;
+
+      return "Identifiquei uma informação pessoal. Pedi sua autorização antes de armazená-la.";
+    }
+  }
+
+  // Preferências comuns podem ser armazenadas automaticamente.
+  const preferencePatterns = [
+    /^meu esporte favorito é (.+)/i,
+    /^minha comida favorita é (.+)/i,
+    /^minha cor favorita é (.+)/i,
+    /^eu gosto de (.+)/i,
+    /^eu prefiro (.+)/i
+  ];
+
+  for (const pattern of preferencePatterns) {
+    const match = text.match(pattern);
+
+    if (match) {
+      const saved = storeMemory(
+        text,
+        "preference"
+      );
+
+      return saved
+        ? "Identifiquei uma preferência e a armazenei na minha memória!"
+        : "Essa preferência já está registrada na minha memória.";
+    }
+  }
+
+  return null;
+}
+
+document.getElementById("approveMemory")
+  .addEventListener("click", function() {
+    if (!pendingMemory) return;
+
+    storeMemory(
+      pendingMemory.text,
+      pendingMemory.category
+    );
+
+    pendingMemory = null;
+    memoryConsent.hidden = true;
+
+    addMessage(
+      "Autorização recebida. Informação armazenada na minha memória!",
+      "assistant"
+    );
+
+    messages.push({
+      type: "assistant",
+      text: "Autorização recebida. Informação armazenada na minha memória!"
+    });
+
+    saveHistory();
+  });
+
+document.getElementById("rejectMemory")
+  .addEventListener("click", function() {
+    pendingMemory = null;
+    memoryConsent.hidden = true;
+
+    addMessage(
+      "Tudo bem! Não vou armazenar essa informação.",
+      "assistant"
+    );
+
+    messages.push({
+      type: "assistant",
+      text: "Tudo bem! Não vou armazenar essa informação."
+    });
+
+    saveHistory();
+  });
+
+function searchMemory(message) {
+  const text = message.toLowerCase();
+
+  if (
+    text.includes("o que você lembra") ||
+    text.includes("o que sabe sobre mim") ||
+    text.includes("minhas preferências")
+  ) {
+    if (memories.length === 0) {
+      return "Ainda não tenho informações armazenadas sobre você.";
+    }
+
+    return "Estas são as informações que tenho na minha memória:\n" +
+      memories.map(item => "• " + item.text).join("\n");
+  }
+
+  const found = memories.filter(item => {
+    const words = item.text.toLowerCase().split(/\s+/);
+
+    return words.some(word =>
+      word.length > 3 && text.includes(word)
+    );
+  });
+
+  if (found.length > 0) {
+    return "Encontrei informações relacionadas na minha memória:\n" +
+      found.map(item => "• " + item.text).join("\n");
+  }
+
+  return null;
+}
+  });
+
+  loadMemories();
   loadHistory();
 </script>
 
