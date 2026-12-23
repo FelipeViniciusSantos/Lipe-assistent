@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>L.I.P.E. | Personal Intelligence System</title>
+
+  <style>
+
+    * {
+
+      box-sizing: border-box;
+
+    }
+
+    body {
+
+      margin: 0;
+
+      min-height: 100vh;
+
+      background: #0b0e14;
+
+      color: #ffffff;
+
+      font-family: Arial, sans-serif;
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      padding: 20px;
+
+    }
+
+    .container {
+
+      width: 100%;
+
+      max-width: 480px;
+
+      text-align: center;
+
+      padding: 35px 24px;
+
+      background: #151b27;
+
+      border: 1px solid #283449;
+
+      border-radius: 20px;
+
+    }
+
+    .logo {
+
+      font-size: 54px;
+
+      font-weight: bold;
+
+      letter-spacing: 5px;
+
+      color: #72a7ff;
+
+    }
+
+    .subtitle {
+
+      color: #8995a8;
+
+      font-size: 12px;
+
+      letter-spacing: 3px;
+
+      margin: 12px 0 35px;
+
+    }
+
+    .status {
+
+      color: #66d9a5;
+
+      font-size: 14px;
+
+      margin-bottom: 25px;
+
+    }
+
+    input {
+
+      width: 100%;
+
+      padding: 16px;
+
+      border-radius: 10px;
+
+      border: 1px solid #344258;
+
+      background: #0b0e14;
+
+      color: white;
+
+      font-size: 16px;
+
+      outline: none;
+
+    }
+
+    button {
+
+      width: 100%;
+
+      margin-top: 12px;
+
+      padding: 15px;
+
+      border: none;
+
+      border-radius: 10px;
+
+      background: #397cf6;
+
+      color: white;
+
+      font-size: 16px;
+
+      font-weight: bold;
+
+    }
+
+    #response {
+
+      margin-top: 25px;
+
+      color: #cbd5e1;
+
+      line-height: 1.6;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main class="container">
+
+    <div class="logo">L.I.P.E.</div>
+
+    <div class="subtitle">
+
+      PERSONAL INTELLIGENCE SYSTEM
+
+    </div>
+
+    <div class="status">
+
+      ● SYSTEM ONLINE
+
+    </div>
+
+    <input
+
+      id="message"
+
+      type="text"
+
+      placeholder="Digite uma mensagem..."
+
+    >
+
+    <button onclick="talk()">Enviar mensagem</button>
+
+    <div id="response">
+
+      Olá! Eu sou o L.I.P.E. Como posso ajudar?
+
+    </div>
+
+  </main>
+
+  <script>
+
+    function talk() {
+
+      const message = document.getElementById("message").value;
+
+      const response = document.getElementById("response");
+
+      if (!message.trim()) {
+
+        response.textContent = "Digite uma mensagem para começarmos.";
+
+        return;
+
+      }
+
+      response.textContent =
+
+        "Recebi sua mensagem: " + message +
+
+        ". Ainda estou aprendendo a pensar!";
+
+    }
+
+  </script>
+
+</body>
+
+</html>
