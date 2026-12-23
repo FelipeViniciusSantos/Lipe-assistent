@@ -1,217 +1,322 @@
+
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="theme-color" content="#0b0e14">
   <title>L.I.P.E. | Personal Intelligence System</title>
 
   <style>
-
     * {
-
       box-sizing: border-box;
-
     }
 
     body {
-
       margin: 0;
-
       min-height: 100vh;
-
       background: #0b0e14;
-
       color: #ffffff;
-
       font-family: Arial, sans-serif;
-
       display: flex;
-
       justify-content: center;
-
       align-items: center;
-
-      padding: 20px;
-
+      padding: 16px;
     }
 
     .container {
-
       width: 100%;
-
-      max-width: 480px;
-
-      text-align: center;
-
-      padding: 35px 24px;
-
+      max-width: 650px;
+      height: min(850px, 94vh);
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
       background: #151b27;
-
       border: 1px solid #283449;
-
       border-radius: 20px;
+      overflow: hidden;
+    }
 
+    header {
+      padding: 22px;
+      text-align: center;
+      border-bottom: 1px solid #283449;
     }
 
     .logo {
-
-      font-size: 54px;
-
+      font-size: 38px;
       font-weight: bold;
-
       letter-spacing: 5px;
-
       color: #72a7ff;
-
     }
 
     .subtitle {
-
       color: #8995a8;
-
-      font-size: 12px;
-
+      font-size: 10px;
       letter-spacing: 3px;
-
-      margin: 12px 0 35px;
-
+      margin-top: 8px;
     }
 
     .status {
-
       color: #66d9a5;
+      font-size: 12px;
+      margin-top: 14px;
+    }
 
+    .chat {
+      flex: 1;
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      line-height: 1.5;
       font-size: 14px;
+      overflow-wrap: anywhere;
+    }
 
-      margin-bottom: 25px;
+    .assistant {
+      align-self: flex-start;
+      background: #222d40;
+      border: 1px solid #344258;
+      color: #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
 
+    .user {
+      align-self: flex-end;
+      background: #2866cf;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .sender {
+      display: block;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      opacity: 0.75;
+    }
+
+    .typing {
+      color: #8995a8;
+      font-size: 12px;
+      padding: 0 22px 10px;
+      display: none;
+    }
+
+    .input-area {
+      padding: 18px;
+      border-top: 1px solid #283449;
+      display: flex;
+      gap: 10px;
     }
 
     input {
-
-      width: 100%;
-
-      padding: 16px;
-
+      flex: 1;
+      min-width: 0;
+      padding: 15px;
       border-radius: 10px;
-
       border: 1px solid #344258;
-
       background: #0b0e14;
-
       color: white;
-
-      font-size: 16px;
-
+      font-size: 15px;
       outline: none;
+    }
 
+    input:focus {
+      border-color: #72a7ff;
     }
 
     button {
-
-      width: 100%;
-
-      margin-top: 12px;
-
-      padding: 15px;
-
+      padding: 0 20px;
       border: none;
-
       border-radius: 10px;
-
       background: #397cf6;
-
       color: white;
-
-      font-size: 16px;
-
       font-weight: bold;
-
+      cursor: pointer;
     }
 
-    #response {
-
-      margin-top: 25px;
-
-      color: #cbd5e1;
-
-      line-height: 1.6;
-
+    button:active {
+      background: #2866cf;
     }
 
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      color: #657187;
+      font-size: 10px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+      }
+
+      .container {
+        height: 100vh;
+        min-height: 0;
+        border-radius: 0;
+      }
+
+      header {
+        padding: 18px;
+      }
+
+      .logo {
+        font-size: 32px;
+      }
+
+      .input-area {
+        padding: 12px;
+      }
+
+      button {
+        padding: 0 16px;
+      }
+    }
   </style>
-
 </head>
 
 <body>
 
   <main class="container">
 
-    <div class="logo">L.I.P.E.</div>
+    <header>
+      <div class="logo">L.I.P.E.</div>
+      <div class="subtitle">
+        PERSONAL INTELLIGENCE SYSTEM
+      </div>
+      <div class="status">
+        ● SYSTEM ONLINE
+      </div>
+    </header>
 
-    <div class="subtitle">
-
-      PERSONAL INTELLIGENCE SYSTEM
-
-    </div>
-
-    <div class="status">
-
-      ● SYSTEM ONLINE
-
-    </div>
-
-    <input
-
-      id="message"
-
-      type="text"
-
-      placeholder="Digite uma mensagem..."
-
+    <section
+      class="chat"
+      id="chat"
+      aria-live="polite"
+      aria-label="Conversa com L.I.P.E."
     >
+      <div class="message assistant">
+        <span class="sender">L.I.P.E.</span>
+        Olá! Sou o L.I.P.E., seu assistente pessoal.
+        Minha interface está pronta para conversar.
+        Como posso ajudar?
+      </div>
+    </section>
 
-    <button onclick="talk()">Enviar mensagem</button>
-
-    <div id="response">
-
-      Olá! Eu sou o L.I.P.E. Como posso ajudar?
-
+    <div class="typing" id="typing">
+      L.I.P.E. está processando...
     </div>
+
+    <form class="input-area" id="chatForm">
+      <input
+        id="message"
+        type="text"
+        placeholder="Digite sua mensagem..."
+        autocomplete="off"
+        aria-label="Sua mensagem"
+      >
+      <button type="submit" id="sendButton">
+        Enviar
+      </button>
+    </form>
+
+    <footer>
+      L.I.P.E. V2.0 — INTERFACE EXPERIMENTAL
+    </footer>
 
   </main>
 
   <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("message");
+    const form = document.getElementById("chatForm");
+    const typing = document.getElementById("typing");
+    const sendButton = document.getElementById("sendButton");
 
-    function talk() {
+    function addMessage(text, type) {
+      const message = document.createElement("div");
+      message.className = "message " + type;
 
-      const message = document.getElementById("message").value;
+      const sender = document.createElement("span");
+      sender.className = "sender";
+      sender.textContent =
+        type === "user" ? "VOCÊ" : "L.I.P.E.";
 
-      const response = document.getElementById("response");
+      const content = document.createElement("div");
+      content.textContent = text;
 
-      if (!message.trim()) {
+      message.appendChild(sender);
+      message.appendChild(content);
 
-        response.textContent = "Digite uma mensagem para começarmos.";
-
-        return;
-
-      }
-
-      response.textContent =
-
-        "Recebi sua mensagem: " + message +
-
-        ". Ainda estou aprendendo a pensar!";
-
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
     }
 
+    function generateResponse(message) {
+      const text = message.toLowerCase();
+
+      if (text.includes("olá") ||
+          text.includes("oi") ||
+          text.includes("bom dia")) {
+        return "Olá! É bom iniciar uma conversa. Como posso ajudar?";
+      }
+
+      if (text.includes("seu nome") ||
+          text.includes("quem é você")) {
+        return "Sou o L.I.P.E., Personal Intelligence System. Estou em fase de desenvolvimento.";
+      }
+
+      if (text.includes("ajuda")) {
+        return "Estou aqui para ajudar! Por enquanto, minha inteligência é demonstrativa e ainda não está conectada a um modelo de IA.";
+      }
+
+      if (text.includes("projeto")) {
+        return "Nosso projeto está evoluindo! Minha interface conversacional já está funcionando. O próximo passo será integrar meu núcleo de inteligência.";
+      }
+
+      return "Recebi sua mensagem! Ainda estou utilizando respostas demonstrativas. Minha conexão com uma inteligência artificial será implementada em uma próxima etapa.";
+    }
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const message = input.value.trim();
+
+      if (!message || sendButton.disabled) return;
+
+      addMessage(message, "user");
+
+      input.value = "";
+      sendButton.disabled = true;
+      typing.style.display = "block";
+
+      setTimeout(function() {
+        const response = generateResponse(message);
+
+        typing.style.display = "none";
+        addMessage(response, "assistant");
+
+        sendButton.disabled = false;
+        input.focus();
+      }, 800);
+    });
   </script>
 
 </body>
-
 </html>
