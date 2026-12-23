@@ -8,15 +8,13 @@
   <title>L.I.P.E. | Personal Intelligence System</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
       background: #0b0e14;
-      color: #ffffff;
+      color: #fff;
       font-family: Arial, sans-serif;
       display: flex;
       justify-content: center;
@@ -41,6 +39,7 @@
       padding: 22px;
       text-align: center;
       border-bottom: 1px solid #283449;
+      position: relative;
     }
 
     .logo {
@@ -61,6 +60,18 @@
       color: #66d9a5;
       font-size: 12px;
       margin-top: 14px;
+    }
+
+    .clear-button {
+      position: absolute;
+      right: 15px;
+      top: 15px;
+      background: transparent;
+      border: 1px solid #344258;
+      color: #8995a8;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11px;
     }
 
     .chat {
@@ -102,7 +113,7 @@
       font-weight: bold;
       letter-spacing: 1px;
       margin-bottom: 6px;
-      opacity: 0.75;
+      opacity: .75;
     }
 
     .typing {
@@ -131,11 +142,9 @@
       outline: none;
     }
 
-    input:focus {
-      border-color: #72a7ff;
-    }
+    input:focus { border-color: #72a7ff; }
 
-    button {
+    .send-button {
       padding: 0 20px;
       border: none;
       border-radius: 10px;
@@ -145,12 +154,8 @@
       cursor: pointer;
     }
 
-    button:active {
-      background: #2866cf;
-    }
-
     button:disabled {
-      opacity: 0.5;
+      opacity: .5;
       cursor: not-allowed;
     }
 
@@ -162,9 +167,7 @@
     }
 
     @media (max-width: 480px) {
-      body {
-        padding: 0;
-      }
+      body { padding: 0; }
 
       .container {
         height: 100vh;
@@ -172,151 +175,198 @@
         border-radius: 0;
       }
 
-      header {
-        padding: 18px;
-      }
-
-      .logo {
-        font-size: 32px;
-      }
-
-      .input-area {
-        padding: 12px;
-      }
-
-      button {
-        padding: 0 16px;
-      }
+      header { padding: 18px; }
+      .logo { font-size: 32px; }
+      .input-area { padding: 12px; }
+      .send-button { padding: 0 16px; }
     }
   </style>
 </head>
 
 <body>
+<main class="container">
 
-  <main class="container">
+  <header>
+    <button class="clear-button" id="clearButton" type="button">
+      Limpar conversa
+    </button>
 
-    <header>
-      <div class="logo">L.I.P.E.</div>
-      <div class="subtitle">
-        PERSONAL INTELLIGENCE SYSTEM
-      </div>
-      <div class="status">
-        ● SYSTEM ONLINE
-      </div>
-    </header>
+    <div class="logo">L.I.P.E.</div>
+    <div class="subtitle">PERSONAL INTELLIGENCE SYSTEM</div>
+    <div class="status">● SYSTEM ONLINE</div>
+  </header>
 
-    <section
-      class="chat"
-      id="chat"
-      aria-live="polite"
-      aria-label="Conversa com L.I.P.E."
-    >
-      <div class="message assistant">
-        <span class="sender">L.I.P.E.</span>
-        Olá! Sou o L.I.P.E., seu assistente pessoal.
-        Minha interface está pronta para conversar.
-        Como posso ajudar?
-      </div>
-    </section>
+  <section class="chat" id="chat"
+    aria-live="polite" aria-label="Conversa com L.I.P.E.">
+  </section>
 
-    <div class="typing" id="typing">
-      L.I.P.E. está processando...
-    </div>
+  <div class="typing" id="typing">
+    L.I.P.E. está processando...
+  </div>
 
-    <form class="input-area" id="chatForm">
-      <input
-        id="message"
-        type="text"
-        placeholder="Digite sua mensagem..."
-        autocomplete="off"
-        aria-label="Sua mensagem"
-      >
-      <button type="submit" id="sendButton">
-        Enviar
-      </button>
-    </form>
+  <form class="input-area" id="chatForm">
+    <input id="message" type="text"
+      placeholder="Digite sua mensagem..."
+      autocomplete="off" aria-label="Sua mensagem">
 
-    <footer>
-      L.I.P.E. V2.0 — INTERFACE EXPERIMENTAL
-    </footer>
+    <button class="send-button" type="submit" id="sendButton">
+      Enviar
+    </button>
+  </form>
 
-  </main>
+  <footer>
+    L.I.P.E. V2.1 — CONVERSATIONAL MEMORY
+  </footer>
 
-  <script>
-    const chat = document.getElementById("chat");
-    const input = document.getElementById("message");
-    const form = document.getElementById("chatForm");
-    const typing = document.getElementById("typing");
-    const sendButton = document.getElementById("sendButton");
+</main>
 
-    function addMessage(text, type) {
-      const message = document.createElement("div");
-      message.className = "message " + type;
+<script>
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("message");
+  const form = document.getElementById("chatForm");
+  const typing = document.getElementById("typing");
+  const sendButton = document.getElementById("sendButton");
+  const clearButton = document.getElementById("clearButton");
 
-      const sender = document.createElement("span");
-      sender.className = "sender";
-      sender.textContent =
-        type === "user" ? "VOCÊ" : "L.I.P.E.";
+  const STORAGE_KEY = "lipe_conversation_v21";
 
-      const content = document.createElement("div");
-      content.textContent = text;
+  const welcomeMessage = {
+    type: "assistant",
+    text: "Olá! Sou o L.I.P.E., seu assistente pessoal. Minha interface está pronta para conversar. Como posso ajudar?"
+  };
 
-      message.appendChild(sender);
-      message.appendChild(content);
+  let messages = [];
 
-      chat.appendChild(message);
-      chat.scrollTop = chat.scrollHeight;
+  function saveHistory() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch (error) {
+      console.error("Não foi possível salvar o histórico:", error);
     }
+  }
 
-    function generateResponse(message) {
-      const text = message.toLowerCase();
+  function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
 
-      if (text.includes("olá") ||
-          text.includes("oi") ||
-          text.includes("bom dia")) {
-        return "Olá! É bom iniciar uma conversa. Como posso ajudar?";
-      }
+    const sender = document.createElement("span");
+    sender.className = "sender";
+    sender.textContent = type === "user" ? "VOCÊ" : "L.I.P.E.";
 
-      if (text.includes("seu nome") ||
-          text.includes("quem é você")) {
-        return "Sou o L.I.P.E., Personal Intelligence System. Estou em fase de desenvolvimento.";
-      }
+    const content = document.createElement("div");
+    content.textContent = text;
 
-      if (text.includes("ajuda")) {
-        return "Estou aqui para ajudar! Por enquanto, minha inteligência é demonstrativa e ainda não está conectada a um modelo de IA.";
-      }
+    message.appendChild(sender);
+    message.appendChild(content);
+    chat.appendChild(message);
 
-      if (text.includes("projeto")) {
-        return "Nosso projeto está evoluindo! Minha interface conversacional já está funcionando. O próximo passo será integrar meu núcleo de inteligência.";
-      }
+    chat.scrollTop = chat.scrollHeight;
+  }
 
-      return "Recebi sua mensagem! Ainda estou utilizando respostas demonstrativas. Minha conexão com uma inteligência artificial será implementada em uma próxima etapa.";
-    }
+  function renderHistory() {
+    chat.innerHTML = "";
 
-    form.addEventListener("submit", function(event) {
-      event.preventDefault();
-
-      const message = input.value.trim();
-
-      if (!message || sendButton.disabled) return;
-
-      addMessage(message, "user");
-
-      input.value = "";
-      sendButton.disabled = true;
-      typing.style.display = "block";
-
-      setTimeout(function() {
-        const response = generateResponse(message);
-
-        typing.style.display = "none";
-        addMessage(response, "assistant");
-
-        sendButton.disabled = false;
-        input.focus();
-      }, 800);
+    messages.forEach(message => {
+      addMessage(message.text, message.type);
     });
-  </script>
+  }
+
+  function loadHistory() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (saved) {
+        const parsed = JSON.parse(saved);
+
+        if (Array.isArray(parsed) &&
+            parsed.every(item =>
+              item &&
+              ["user", "assistant"].includes(item.type) &&
+              typeof item.text === "string"
+            )) {
+          messages = parsed;
+        }
+      }
+    } catch (error) {
+      console.error("Erro ao recuperar histórico:", error);
+    }
+
+    if (messages.length === 0) {
+      messages = [welcomeMessage];
+      saveHistory();
+    }
+
+    renderHistory();
+  }
+
+  function generateResponse(message) {
+    const text = message.toLowerCase();
+
+    if (text.includes("olá") ||
+        text.includes("oi") ||
+        text.includes("bom dia")) {
+      return "Olá! É bom iniciar uma conversa. Como posso ajudar?";
+    }
+
+    if (text.includes("seu nome") ||
+        text.includes("quem é você")) {
+      return "Sou o L.I.P.E., Personal Intelligence System. Estou em fase de desenvolvimento.";
+    }
+
+    if (text.includes("ajuda")) {
+      return "Estou aqui para ajudar! Minha inteligência ainda está em fase demonstrativa.";
+    }
+
+    if (text.includes("projeto")) {
+      return "Nosso projeto está evoluindo! Minha interface conversacional já possui memória local.";
+    }
+
+    return "Recebi sua mensagem! Ainda utilizo respostas demonstrativas. Minha conexão com uma inteligência artificial será implementada em uma próxima etapa.";
+  }
+
+  form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const text = input.value.trim();
+
+    if (!text || sendButton.disabled) return;
+
+    messages.push({ type: "user", text });
+    saveHistory();
+    addMessage(text, "user");
+
+    input.value = "";
+    sendButton.disabled = true;
+    typing.style.display = "block";
+
+    setTimeout(function() {
+      const response = generateResponse(text);
+
+      messages.push({ type: "assistant", text: response });
+      saveHistory();
+      addMessage(response, "assistant");
+
+      typing.style.display = "none";
+      sendButton.disabled = false;
+      input.focus();
+    }, 800);
+  });
+
+  clearButton.addEventListener("click", function() {
+    const confirmed = confirm(
+      "Deseja realmente apagar todo o histórico de conversas?"
+    );
+
+    if (!confirmed) return;
+
+    messages = [welcomeMessage];
+    saveHistory();
+    renderHistory();
+  });
+
+  loadHistory();
+</script>
 
 </body>
 </html>
+
